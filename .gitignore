@@ -1,0 +1,9 @@
+﻿# Her şeyi yok say
+*
+
+# Sadece çekirdek dosyaları repoya dahil et
+!.gitignore
+!server.py
+!index.html
+!desktop.py
+!requirements.txt

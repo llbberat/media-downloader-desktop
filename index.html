@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11151b">
+<link rel="icon" type="image/png" href="/assets/downloader.png">
+<title>Video İndirici</title>
+<style>
+:root{--bg:#10141a;--text:#f1f3f6;--blue:#2478ef}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px "Segoe UI",Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #6aa5ff;outline-offset:2px}
+
+.main{height:100vh;padding:0 32px 14px;background:linear-gradient(120deg,#11161d,#11151b 65%,#141922);overflow:hidden}
+.main-inner{max-width:1200px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+.main-inner>*{flex:none}
+.main-inner>.hero{flex:1 1 auto;min-height:120px;max-height:240px;height:auto}
+
+/* ---------- Üst görsel ---------- */
+.hero{position:relative;display:flex;align-items:center;padding:20px 12px 10px;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:0 -32px 0 -32px;z-index:-2;background:url('/assets/hero_desk.webp') center 48%/cover no-repeat}
+.hero:after{content:"";position:absolute;inset:0 -32px 0 -32px;z-index:-1;background:linear-gradient(90deg,#11151bf8 0%,#11151be8 35%,#11151b65 70%,#11151b38 100%),linear-gradient(0deg,#11151b 0%,transparent 28%)}
+.hero-copy h1{font-size:50px;line-height:1.02;letter-spacing:-2px;margin:0 0 10px;font-weight:720}
+.hero-copy h1 span{color:#287cf2}
+.hero-copy p{margin:0;color:#b1bac8;font-size:20px;letter-spacing:-.3px}
+.hero-rule{height:2px;width:82px;background:#286fce;margin-top:16px;opacity:.75}
+
+/* ---------- Link satırı ---------- */
+.link-row{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;margin:0 0 14px}
+.link-field{height:62px;display:flex;align-items:center;gap:16px;padding:0 22px;background:#191f28;border:1px solid #303a49;border-radius:16px;box-shadow:0 8px 25px #0002}
+.link-field svg{width:28px;height:28px;stroke:#aab8ce;flex:none}
+input[type=text]{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f1f3f6;font-size:19px}
+input::placeholder{color:#98a4b6}
+.link-field:focus-within{border-color:#3b75c4;box-shadow:0 0 0 3px #2478ef1c}
+.btn-primary{height:62px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:22px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:12px;transition:background .16s,transform .16s}
+.btn-primary:hover{background:#3287ff;transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.6;cursor:default;transform:none}
+.btn-primary svg{width:26px;height:26px;stroke:currentColor}
+
+/* ---------- Seçenekler (Format / Kalite / Playlist) ---------- */
+.options{display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:stretch;background:#191f28;border:1px solid #252e39;border-radius:16px;margin:0 0 14px}
+.option{padding:14px 24px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.option+.option{border-left:1px solid #303946}
+.label{display:flex;align-items:center;gap:12px;color:#dce2eb;font-size:18px;font-weight:600;margin-bottom:10px}
+.label svg{width:26px;height:26px;color:#aebdd3;flex:none;fill:none;stroke:currentColor;stroke-width:2.2}
+.format-buttons{display:flex;gap:12px}
+.format{height:48px;flex:1;border-radius:13px;border:1px solid #303b4b;background:#202733;color:#bac4d2;font-size:19px;transition:.15s}
+.format:hover{border-color:#5579a9}
+.format.active{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:650}
+select{height:48px;width:100%;padding:0 16px;background:#111720;color:#eef2f7;border:1px solid #354151;border-radius:13px;font-size:18px;outline:0}
+select option{background:#171d26;color:#eef2f7}
+select:disabled{opacity:.45}
+.check-label{display:flex;align-items:center;gap:16px;color:#c5ceda;font-size:17px;line-height:1.45;cursor:pointer}
+.check-label input{appearance:none;width:28px;height:28px;margin:0;flex:none;border:1px solid #526176;border-radius:7px;background:#111720;display:grid;place-items:center}
+.check-label input:checked{background:var(--blue);border-color:var(--blue)}
+.check-label input:checked:after{content:"✓";font-size:21px;color:#fff;font-weight:700}
+
+/* ---------- İndirme klasörü ---------- */
+.folder{margin:0 0 14px;padding:14px 24px 16px;background:#191f28;border:1px solid #252e39;border-radius:16px}
+.folder .label{margin-bottom:10px}
+.folder-row{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:16px}
+.folder-path{height:48px;padding:0 18px!important;border:1px solid #354151!important;border-radius:13px!important;background:#111720!important;font-size:18px!important}
+.btn-secondary{height:48px;border:1px solid #354151;border-radius:13px;background:#202733;color:#dce4ee;font-size:17px;transition:.15s}
+.btn-secondary:hover{background:#293443;border-color:#50637b}
+
+/* ---------- İndirme durumu ---------- */
+.status{padding:14px 24px 16px;background:#191f28;border:1px solid #303a48;border-radius:16px}
+.status-head{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:650;margin-bottom:10px}
+.status-head svg{width:26px;height:26px;stroke:#438df3;fill:none;stroke-width:3;stroke-linecap:round}
+.status-body{display:flex;align-items:center;gap:24px}
+.ring{position:relative;width:88px;height:88px;flex:none}
+.ring svg{width:88px;height:88px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring .track{stroke:#303947}
+.ring .arc{stroke:#3988f5;stroke-linecap:round;transition:stroke-dashoffset .25s}
+.ring-text{position:absolute;inset:0;display:grid;place-items:center;font-size:23px;font-weight:700}
+.status-info{flex:1;min-width:0}
+.file-name{font-size:21px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-info{font-size:16px;color:#aab5c4;margin:2px 0 12px;min-height:21px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress{height:14px;background:#2a3340;border-radius:9px;overflow:hidden}
+.progress div{height:100%;width:0;background:#347fe7;border-radius:9px;transition:width .25s}
+.cancel{height:46px;min-width:120px;padding:0 18px;border-radius:13px;background:#202733;border:1px solid #354151;color:#bdc7d5;font-size:16px}
+.cancel:hover:not(:disabled){background:#2a3543}
+.cancel:disabled{opacity:.35;cursor:default}
+
+/* ---------- Instagram çerez satırı ---------- */
+.footer-note{display:flex;align-items:center;gap:12px;margin:10px 4px 0;color:#9ca8b8;font-size:14px}
+.footer-note select{height:34px;width:140px;font-size:14px;padding:0 10px}
+
+/* ---------- Dar pencere ---------- */
+@media(max-width:760px){
+ body{overflow:auto}
+ .main{height:auto;min-height:100vh;padding:0 16px 20px}
+ .main-inner{height:auto}
+ .main-inner>.hero{flex:none;height:190px;max-height:none}
+ .hero:before,.hero:after{left:-16px;right:-16px}
+ .hero-copy h1{font-size:38px}
+ .hero-copy p{font-size:16px}
+ .link-row{grid-template-columns:minmax(0,1fr) 130px;gap:10px}
+ .options{grid-template-columns:1fr 1fr}
+ .option:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid #303946}
+ .folder-row{grid-template-columns:minmax(0,1fr) 140px}
+}
+@media(max-width:480px){
+ .link-row{grid-template-columns:1fr}
+ .options{grid-template-columns:1fr}
+ .option+.option{border-left:0;border-top:1px solid #303946}
+ .option:nth-child(3){grid-column:auto}
+ .folder-row{grid-template-columns:1fr}
+ .status-body{flex-wrap:wrap}
+ .status-info{min-width:calc(100% - 110px)}
+ .cancel{margin-left:auto}
+ .file-info{white-space:normal}
+}
+</style>
+</head>
+<body>
+<main class="main">
+  <div class="main-inner">
+
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>Video <span>İndirici</span></h1>
+        <p>Sevdiğin videoları kolayca indir.</p>
+        <div class="hero-rule"></div>
+      </div>
+    </header>
+
+    <div class="link-row">
+      <div class="link-field">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m13 19-3 3a6 6 0 0 1-8-8l6-6a6 6 0 0 1 8 0"/><path d="m19 13 3-3a6 6 0 0 1 8 8l-6 6a6 6 0 0 1-8 0"/><path d="m11 21 10-10"/></svg>
+        <input type="text" id="link" placeholder="Video linkini buraya yapıştırın..." autocomplete="off" spellcheck="false">
+      </div>
+      <button class="btn-primary" id="indir">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3v19m-7-7 7 7 7-7M5 25v4h22v-4"/></svg>
+        <span>İndir</span>
+      </button>
+    </div>
+
+    <section class="options">
+      <div class="option">
+        <div class="label"><svg viewBox="0 0 32 32"><rect x="2" y="6" width="21" height="20" rx="4"/><path d="m23 12 7-4v16l-7-4z"/></svg>Format</div>
+        <div class="format-buttons">
+          <button class="format active" data-f="MP4">MP4</button>
+          <button class="format" data-f="MP3">MP3</button>
+        </div>
+      </div>
+      <div class="option">
+        <label class="label" for="kalite"><svg viewBox="0 0 32 32"><path d="M11 3h10l9 9-14 17L2 12z"/><path d="m11 3 5 26M21 3l-5 26M2 12h28"/></svg>Kalite</label>
+        <select id="kalite" aria-label="Kalite">
+          <option>En İyi</option><option>2160p (4K)</option><option>1440p</option>
+          <option selected>1080p (Varsayılan)</option><option>720p</option><option>480p</option><option>360p</option>
+        </select>
+      </div>
+      <div class="option">
+        <label class="check-label"><input type="checkbox" id="pl" checked><span>Playlist / Mix ise<br>hepsini indir</span></label>
+      </div>
+    </section>
+
+    <section class="folder">
+      <label class="label" for="klasor"><svg viewBox="0 0 32 32"><path d="M3 7a3 3 0 0 1 3-3h8l4 4h8a3 3 0 0 1 3 3v2H3z"/><path d="M3 15h27l-3 12a3 3 0 0 1-3 2H6a3 3 0 0 1-3-3z"/></svg>İndirme Klasörü</label>
+      <div class="folder-row">
+        <input class="folder-path" type="text" id="klasor" readonly>
+        <button class="btn-secondary" id="ks">▰ &nbsp; Klasör Seç</button>
+      </div>
+    </section>
+
+    <section class="status" aria-live="polite">
+      <div class="status-head">
+        <svg viewBox="0 0 28 28"><path d="M4 24V15M11 24V8M18 24V4M25 24V11"/></svg>
+        İndirme Durumu
+      </div>
+      <div class="status-body">
+        <div class="ring">
+          <svg viewBox="0 0 112 112"><circle class="track" cx="56" cy="56" r="47"/><circle class="arc" id="arc" cx="56" cy="56" r="47"/></svg>
+          <span class="ring-text" id="pct">0%</span>
+        </div>
+        <div class="status-info">
+          <div class="file-name" id="f">Hazır</div>
+          <div class="file-info" id="i">Bir link yapıştırıp indirmeye başlayın.</div>
+          <div class="progress"><div id="bar"></div></div>
+        </div>
+        <button class="cancel" id="iptal" disabled>✕ &nbsp; İptal</button>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      <label for="cerez">Instagram giriş isterse çerez profili:</label>
+      <select id="cerez"><option>Yok</option><option>firefox</option><option>chrome</option><option>edge</option><option>brave</option><option>opera</option></select>
+    </div>
+
+  </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let fmt="MP4", flashUntil=0;
+
+// Halka çevresi, SVG'deki yarıçaptan hesaplanır.
+const arc=$("arc"), C=2*Math.PI*arc.r.baseVal.value;
+arc.style.strokeDasharray=C; arc.style.strokeDashoffset=C;
+
+function flash(baslik,bilgi,ms=4000){
+  $("f").textContent=baslik; $("i").textContent=bilgi; flashUntil=Date.now()+ms;
+}
+async function post(url,body){
+  let r;
+  try{
+    r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+  }catch(e){ throw new Error("Sunucuya ulaşılamadı."); }
+  let data={}; try{ data=await r.json(); }catch(e){}
+  if(!r.ok) throw new Error(data.error||"İstek başarısız ("+r.status+")");
+  return data;
+}
+
+document.querySelectorAll(".format").forEach(btn=>{
+  btn.onclick=()=>{
+    fmt=btn.dataset.f;
+    document.querySelectorAll(".format").forEach(x=>x.classList.toggle("active",x===btn));
+    $("kalite").disabled=fmt==="MP3";
+  };
+});
+
+$("ks").onclick=async()=>{
+  try{
+    if(window.pywebview&&pywebview.api&&pywebview.api.klasor_sec){
+      await pywebview.api.klasor_sec();      // masaüstü: yerel klasör penceresi
+    }else{
+      await post("/api/klasor");             // tarayıcı: sunucu tarafı pencere
+    }
+    tick();
+  }catch(e){ flash("Klasör seçilemedi",String(e.message||e)); }
+};
+
+async function baslat(){
+  const link=$("link").value.trim();
+  if(!link){ flash("Link gerekli","Lütfen önce video bağlantısı yapıştırın."); $("link").focus(); return; }
+  $("indir").disabled=true;
+  try{
+    await post("/api/baslat",{
+      link,format:fmt,kalite:$("kalite").value,
+      playlist:$("pl").checked,cerez:$("cerez").value
+    });
+    flashUntil=0;
+  }catch(e){ flash("İndirme başlatılamadı",e.message,5000); }
+  tick();
+}
+$("indir").onclick=baslat;
+$("link").addEventListener("keydown",e=>{ if(e.key==="Enter") baslat(); });
+$("iptal").onclick=async()=>{ try{ await post("/api/iptal"); }catch(e){} };
+
+async function tick(){
+  try{
+    const r=await fetch("/api/durum",{cache:"no-store"});
+    const s=await r.json();
+    if(Date.now()>=flashUntil){
+      $("f").textContent=s.dosya||"Hazır";
+      $("i").textContent=s.bilgi||"";
+    }
+    $("klasor").value=s.klasor||""; $("klasor").title=s.klasor||"";
+    const p=Math.max(0,Math.min(1,Number(s.oran)||0));
+    $("pct").textContent=Math.floor(p*100)+"%";
+    arc.style.strokeDashoffset=C*(1-p);
+    $("bar").style.width=(p*100)+"%";
+    $("indir").disabled=!!s.calisiyor;
+    $("indir").querySelector("span").textContent=s.calisiyor?"İndiriliyor…":"İndir";
+    $("iptal").disabled=!s.calisiyor;
+  }catch(e){
+    $("f").textContent="Sunucu bekleniyor";
+    $("i").textContent="Uygulamayı desktop.py veya server.py ile başlatın.";
+  }
+}
+(async function loop(){ await tick(); setTimeout(loop,500); })();
+</script>
+</body>
+</html>
